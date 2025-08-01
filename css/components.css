@@ -1,0 +1,265 @@
+/* css/components.css - 组件和按钮样式 */
+
+/* 按钮基础样式 */
+.action-btn {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-size: 14px;
+    width: 100%;
+    margin: 10px 0;
+    transition: var(--transition);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.action-btn:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.action-btn:active {
+    transform: translateY(0);
+}
+
+.action-btn:disabled {
+    background-color: var(--gray-medium);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+    color: var(--gray-dark);
+}
+
+.action-btn.success {
+    background-color: var(--success-color);
+}
+
+.action-btn.success:hover {
+    background-color: #0d9568;
+}
+
+/* 目标列表样式 */
+.target-list {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid var(--gray-medium);
+    border-radius: var(--border-radius);
+    margin: 10px 0;
+    background-color: white;
+}
+
+.target-item {
+    padding: 10px 15px;
+    border-bottom: 1px solid var(--gray-medium);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.target-item:last-child {
+    border-bottom: none;
+}
+
+.target-item:hover {
+    background-color: var(--gray-light);
+}
+
+.target-item.selected {
+    background-color: #dbeafe;
+    color: var(--primary-color);
+    font-weight: 500;
+}
+
+/* 移除按钮 */
+.remove-btn {
+    background-color: var(--error-color);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    transition: var(--transition);
+    margin-left: 10px;
+}
+
+.remove-btn:hover {
+    background-color: #dc2626;
+    transform: scale(1.1);
+}
+
+/* 目标操作区域 */
+.target-actions {
+    margin-top: 10px;
+}
+
+/* 空状态样式 */
+.empty-viewer {
+    padding: 20px;
+    text-align: center;
+    color: var(--gray-dark);
+    font-style: italic;
+}
+
+.empty-viewer p {
+    margin: 5px 0;
+}
+
+/* 滚动条美化 */
+.target-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.target-list::-webkit-scrollbar-track {
+    background: var(--gray-light);
+    border-radius: 4px;
+}
+
+.target-list::-webkit-scrollbar-thumb {
+    background: var(--gray-medium);
+    border-radius: 4px;
+}
+
+.target-list::-webkit-scrollbar-thumb:hover {
+    background: var(--gray-dark);
+}
+
+/* 加载动画 */
+.loading {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--gray-medium);
+    border-radius: 50%;
+    border-top-color: var(--primary-color);
+    animation: spin 1s ease-in-out infinite;
+    margin-right: 8px;
+}
+
+/* 成功状态 */
+.success-state {
+    color: var(--success-color);
+}
+
+.success-state .icon {
+    color: var(--success-color);
+}
+
+/* 错误状态 */
+.error-state {
+    color: var(--error-color);
+}
+
+.error-state .icon {
+    color: var(--error-color);
+}
+
+/* 警告状态 */
+.warning-state {
+    color: #f59e0b;
+}
+
+.warning-state .icon {
+    color: #f59e0b;
+}
+
+/* 提示框 */
+.tooltip {
+    position: relative;
+    cursor: help;
+}
+
+.tooltip:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+    z-index: 1000;
+}
+
+/* 徽章样式 */
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.badge.primary {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.badge.success {
+    background-color: var(--success-color);
+    color: white;
+}
+
+.badge.warning {
+    background-color: #f59e0b;
+    color: white;
+}
+
+.badge.error {
+    background-color: var(--error-color);
+    color: white;
+}
+
+/* 分隔线 */
+.divider {
+    height: 1px;
+    background-color: var(--gray-medium);
+    margin: 15px 0;
+}
+
+/* 卡片阴影效果 */
+.card-hover {
+    transition: var(--transition);
+}
+
+.card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* 响应式组件调整 */
+@media (max-width: 768px) {
+    .action-btn {
+        padding: 12px 24px;
+        font-size: 16px;
+    }
+    
+    .target-item {
+        padding: 12px 15px;
+        font-size: 14px;
+    }
+    
+    .remove-btn {
+        padding: 6px 12px;
+        font-size: 14px;
+    }
+    
+    .target-list {
+        max-height: 150px;
+    }
+}

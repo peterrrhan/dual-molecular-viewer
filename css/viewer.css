@@ -1,0 +1,264 @@
+/* css/viewer.css - 3D查看器相关样式 */
+
+/* 单个分子查看器 */
+.single-viewer {
+    flex: 1;
+    border: 2px solid var(--gray-medium);
+    border-radius: var(--border-radius);
+    background-color: white;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    transition: var(--transition);
+}
+
+.single-viewer:hover {
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-md);
+}
+
+.viewer-header {
+    background-color: var(--gray-light);
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--gray-medium);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.viewer-title {
+    font-size: 1.3em;
+    font-weight: 600;
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+}
+
+.file-upload-btn {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.file-upload-btn:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+.file-upload-btn:active {
+    transform: translateY(0);
+}
+
+.mol-display {
+    flex: 1;
+    min-height: 350px;
+    position: relative;
+    background: linear-gradient(45deg, #f8fafc 25%, transparent 25%), 
+                linear-gradient(-45deg, #f8fafc 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #f8fafc 75%), 
+                linear-gradient(-45deg, transparent 75%, #f8fafc 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+/* 3Dmol查看器容器 */
+#viewer-container-1,
+#viewer-container-2 {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 350px !important;
+    position: relative;
+    z-index: 1;
+    display: block;
+}
+
+/* 确保3Dmol的canvas正确显示并充满容器 */
+#viewer-container-1 canvas,
+#viewer-container-2 canvas {
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+    max-width: none !important;
+    max-height: none !important;
+}
+
+/* 确保mol-display容器有合适的高度 */
+.mol-display {
+    flex: 1;
+    min-height: 400px; /* 增加最小高度 */
+    height: auto;
+    position: relative;
+    background: linear-gradient(45deg, #f8fafc 25%, transparent 25%), 
+                linear-gradient(-45deg, #f8fafc 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #f8fafc 75%), 
+                linear-gradient(-45deg, transparent 75%, #f8fafc 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.mol-display.loaded {
+    background: white;
+}
+
+.empty-viewer {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    color: var(--gray-dark);
+    text-align: center;
+    padding: 20px;
+}
+
+.empty-viewer .icon {
+    font-size: 4em;
+    margin-bottom: 15px;
+    opacity: 0.5;
+}
+
+.empty-viewer p {
+    font-size: 16px;
+    margin: 5px 0;
+}
+
+.viewer-controls {
+    padding: 15px 20px;
+    background-color: var(--gray-light);
+    border-top: 1px solid var(--gray-medium);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+
+.control-btn {
+    background-color: white;
+    border: 1px solid var(--gray-medium);
+    border-radius: var(--border-radius);
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.control-btn:hover {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+    transform: translateY(-1px);
+}
+
+.control-btn.active {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.control-btn:disabled {
+    background-color: var(--gray-medium);
+    color: var(--gray-dark);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.control-btn:disabled:hover {
+    transform: none;
+    background-color: var(--gray-medium);
+    color: var(--gray-dark);
+}
+
+/* 3D分子容器 */
+.mol-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+/* WebGL canvas 样式 */
+canvas {
+    border-radius: 0;
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 加载状态 */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--gray-medium);
+    border-top: 4px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 错误状态 */
+.error-viewer {
+    background-color: #fee2e2;
+    border: 2px solid var(--error-color);
+    color: #b91c1c;
+}
+
+.error-viewer .icon {
+    color: var(--error-color);
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .viewer-header {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+    
+    .viewer-title {
+        font-size: 1.1em;
+    }
+    
+    .file-upload-btn {
+        padding: 10px 20px;
+        font-size: 16px;
+    }
+    
+    .control-btn {
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+    
+    .mol-display {
+        min-height: 250px;
+    }
+}

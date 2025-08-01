@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dual Protein Molecular Viewer</title>
+    
+    <!-- 引入外部库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    
+    <!-- 3Dmol.js库 - 多个CDN备选 -->
+    <script>
+        // 尝试加载3Dmol库
+        function load3Dmol() {
+            var scripts = [
+                'https://3dmol.csb.pitt.edu/build/3Dmol-min.js',
+                'https://unpkg.com/3dmol@1.7.0/build/3Dmol-min.js',
+                'https://cdn.jsdelivr.net/npm/3dmol@1.7.0/build/3Dmol-min.js'
+            ];
+            
+            function tryLoadScript(index) {
+                // 如果已经成功加载，停止尝试
+                if (window.threeDmolLoaded || typeof $3Dmol !== 'undefined') {
+                    console.log('✅ 3Dmol already loaded, skipping additional attempts');
+                    return;
+                }
+                
+                if (index >= scripts.length) {
+                    console.error('All 3Dmol CDN sources failed');
+                    // 显示更友好的错误信息
+                    document.addEventListener('DOMContentLoaded', function() {
+                        document.body.innerHTML = 
+                            '<div style="text-align: center; padding: 50px; font-family: Arial, sans-serif;">' +
+                            '<h2 style="color: #dc2626;">❌ 3Dmol Library Loading Failed</h2>' +
+                            '<p>无法加载3Dmol分子可视化库。可能的原因：</p>' +
+                            '<ul style="text-align: left; max-width: 400px; margin: 20px auto;">' +
+                            '<li>网络连接问题</li>' +
+                            '<li>防火墙阻止了外部资源加载</li>' +
+                            '<li>CDN服务暂时不可用</li>' +
+                            '</ul>' +
+                            '<button onclick="location.reload()" style="padding: 10px 20px; background: #3b82f6; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px;">刷新页面重试</button>' +
+                            '</div>';
+                    });
+                    return;
+                }
+                
+                console.log('Trying to load 3Dmol from:', scripts[index]);
+                var script = document.createElement('script');
+                script.src = scripts[index];
+                script.timeout = 10000; // 10秒超时
+                
+                script.onload = function() {
+                    script.onload.called = true;
+                    console.log('✅ 3Dmol loaded successfully from:', scripts[index]);
+                    // 验证3Dmol对象是否可用
+                    setTimeout(function() {
+                        if (typeof $3Dmol !== 'undefined') {
+                            console.log('✅ 3Dmol object is available, version:', $3Dmol.version || 'unknown');
+                            // 停止尝试加载其他CDN
+                            window.threeDmolLoaded = true;
+                        } else {
+                            console.error('❌ 3Dmol object not found after loading script');
+                            tryLoadScript(index + 1);
+                        }
+                    }, 100);
+                };
+                
+                script.onerror = function() {
+                    console.warn('❌ Failed to load 3Dmol from:', scripts[index]);
+                    tryLoadScript(index + 1);
+                };
+                
+                // 添加超时处理
+                setTimeout(function() {
+                    if (!script.onload.called) {
+                        console.warn('⏰ Timeout loading 3Dmol from:', scripts[index]);
+                        tryLoadScript(index + 1);
+                    }
+                }, 10000);
+                
+                document.head.appendChild(script);
+            }
+            
+            tryLoadScript(0);
+        }
+        
+        // 开始加载3Dmol
+        load3Dmol();
+    </script>
+    
+    <!-- 引入本地CSS文件 -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/viewer.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <h1>🧬 Dual Protein Molecular Viewer</h1>
+            <p>Compare and analyze two protein structures side by side</p>
+        </div>
+        
+        <div class="content-area">
+            <!-- 左侧双分子查看器区域 -->
+            <div class="viewer-section">
+                <div class="dual-viewer-container">
+                    <!-- 第一个分子查看器 -->
+                    <div class="single-viewer">
+                        <div class="viewer-header">
+                            <div class="viewer-title">
+                                <span class="status-indicator empty" id="status1"></span>
+                                Molecule A
+                            </div>
+                            <button class="file-upload-btn" id="upload-btn-1">
+                                <span>📁</span> Load File
+                            </button>
+                            <input type="file" id="file-input-1" accept=".mol,.mol2,.pdb,.txt" style="display: none;">
+                        </div>
+                        <div class="mol-display" id="mol-display-1">
+                            <div class="empty-viewer">
+                                <div class="icon">🧪</div>
+                                <p>Click "Load File" to upload first molecule</p>
+                            </div>
+                        </div>
+                        <div class="viewer-controls">
+                            <button class="control-btn" data-viewer="1" data-style="stick">Stick</button>
+                            <button class="control-btn" data-viewer="1" data-style="line">Line</button>
+                            <button class="control-btn" data-viewer="1" data-style="sphere">Sphere</button>
+                            <button class="control-btn" data-viewer="1" data-style="cartoon">Cartoon</button>
+                            <button class="control-btn" data-viewer="1" data-action="recenter">Recenter</button>
+                            <button class="control-btn" data-viewer="1" data-action="labels">Labels</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 第二个分子查看器 -->
+                    <div class="single-viewer">
+                        <div class="viewer-header">
+                            <div class="viewer-title">
+                                <span class="status-indicator empty" id="status2"></span>
+                                Molecule B
+                            </div>
+                            <button class="file-upload-btn" id="upload-btn-2">
+                                <span>📁</span> Load File
+                            </button>
+                            <input type="file" id="file-input-2" accept=".mol,.mol2,.pdb,.txt" style="display: none;">
+                        </div>
+                        <div class="mol-display" id="mol-display-2">
+                            <div class="empty-viewer">
+                                <div class="icon">🧪</div>
+                                <p>Click "Load File" to upload second molecule</p>
+                            </div>
+                        </div>
+                        <div class="viewer-controls">
+                            <button class="control-btn" data-viewer="2" data-style="stick">Stick</button>
+                            <button class="control-btn" data-viewer="2" data-style="line">Line</button>
+                            <button class="control-btn" data-viewer="2" data-style="sphere">Sphere</button>
+                            <button class="control-btn" data-viewer="2" data-style="cartoon">Cartoon</button>
+                            <button class="control-btn" data-viewer="2" data-action="recenter">Recenter</button>
+                            <button class="control-btn" data-viewer="2" data-action="labels">Labels</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧控制面板 -->
+            <div class="control-panel">
+                <!-- 分子信息总览 -->
+                <div class="panel-section">
+                    <h3>📋 Molecules Overview</h3>
+                    <div class="molecules-overview">
+                        <div class="molecule-summary" id="mol-summary-1">
+                            <div class="mol-header">
+                                <span class="status-indicator empty" id="summary-status-1"></span>
+                                <strong>Molecule A</strong>
+                            </div>
+                            <div class="mol-details">
+                                <p><span id="mol-name-1">Not loaded</span></p>
+                                <p><span id="mol-format-1">-</span> | <span id="mol-atoms-1">0</span> atoms</p>
+                            </div>
+                        </div>
+                        <div class="molecule-summary" id="mol-summary-2">
+                            <div class="mol-header">
+                                <span class="status-indicator empty" id="summary-status-2"></span>
+                                <strong>Molecule B</strong>
+                            </div>
+                            <div class="mol-details">
+                                <p><span id="mol-name-2">Not loaded</span></p>
+                                <p><span id="mol-format-2">-</span> | <span id="mol-atoms-2">0</span> atoms</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 点击选择模式说明 -->
+                <div class="panel-section">
+                    <h3>🖱️ Selection Guide</h3>
+                    <div class="selection-guide">
+                        <p>💡 <strong>Click directly on atoms</strong> in the 3D view to select them</p>
+                        <p>🎯 Selected atoms will be highlighted with colored spheres and labels</p>
+                        <p>✨ Click again to deselect an atom</p>
+                        <p>🔵 Molecule A selections appear in <strong style="color: #3b82f6;">blue</strong></p>
+                        <p>🔴 Molecule B selections appear in <strong style="color: #ef4444;">red</strong></p>
+                    </div>
+                </div>
+
+                <!-- Molecule A 选中的目标 -->
+                <div class="panel-section">
+                    <h3>🧪 Molecule A - Selected Targets</h3>
+                    <div class="target-list" id="selected-targets-mol-1">
+                        <div class="empty-viewer">
+                            <p>No targets selected in Molecule A</p>
+                        </div>
+                    </div>
+                    <div class="target-actions">
+                        <button class="action-btn" id="clear-mol-1-btn" disabled>Clear Molecule A</button>
+                    </div>
+                </div>
+
+                <!-- Molecule B 选中的目标 -->
+                <div class="panel-section">
+                    <h3>🧬 Molecule B - Selected Targets</h3>
+                    <div class="target-list" id="selected-targets-mol-2">
+                        <div class="empty-viewer">
+                            <p>No targets selected in Molecule B</p>
+                        </div>
+                    </div>
+                    <div class="target-actions">
+                        <button class="action-btn" id="clear-mol-2-btn" disabled>Clear Molecule B</button>
+                    </div>
+                </div>
+
+                <!-- 导出和比较功能 -->
+                <div class="panel-section">
+                    <h3>📤 Export & Analysis</h3>
+                    <button class="action-btn success" id="export-btn" disabled>
+                        <span style="margin-right: 8px;">📄</span>Export Selected Targets
+                    </button>
+                    <button class="action-btn" id="compare-btn" disabled>
+                        <span style="margin-right: 8px;">⚖️</span>Compare Molecules
+                    </button>
+                    <div class="info-tip">
+                        💡 Export will include all selected targets from both molecules in a formatted text file
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入本地JavaScript文件 -->
+    <script src="js/file_handlers.js"></script>
+    <script src="js/molecular_viewer.js"></script>
+    <script src="js/export.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
